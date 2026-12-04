@@ -162,24 +162,23 @@
   mark { background: rgba(255,255,255,.22); color: #fff; border-radius: 4px; padding: 0 1px; }
   .empty { color: var(--text-3); padding: 40px 0; text-align: center; }
 
-  /* the lens: one blob of liquid glass that slides between rows (A+N) */
+  /* the lens: one blob of clear glass that slides between rows (N) */
   .lens {
     position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; border-radius: 16px; opacity: 0;
     --blur: 0px; transform-origin: 50% 50%;
-    background: linear-gradient(180deg, rgba(64,156,255,.42) 0%, rgba(10,132,255,.22) 55%, rgba(10,132,255,.30) 100%);
+    background: rgba(255,255,255,.04);
     box-shadow:
-      inset 0 1.5px 1px rgba(255,255,255,.8),
-      inset 0 -8px 14px -6px rgba(10,132,255,.55),
-      inset 0 8px 14px -6px rgba(140,200,255,.5),
-      inset 10px 0 14px -8px rgba(10,132,255,.5),
-      inset -10px 0 14px -8px rgba(10,132,255,.5),
-      0 8px 26px rgba(10,132,255,.30),
-      0 6px 24px rgba(0,0,0,.5);
-    -webkit-backdrop-filter: saturate(1.8) brightness(1.3); backdrop-filter: saturate(1.8) brightness(1.3);
+      inset 0 1.5px 1px rgba(255,255,255,.7),
+      inset 0 -8px 14px -6px rgba(10,132,255,.5),
+      inset 0 8px 14px -6px rgba(120,190,255,.45),
+      inset 10px 0 14px -8px rgba(10,132,255,.45),
+      inset -10px 0 14px -8px rgba(10,132,255,.45),
+      0 8px 24px rgba(0,0,0,.5);
+    -webkit-backdrop-filter: saturate(1.7) brightness(1.25); backdrop-filter: saturate(1.7) brightness(1.25);
     transition: opacity .3s, background .35s;
   }
   .lens.on { opacity: 1; }
-  .lens.rest { background: linear-gradient(180deg, rgba(64,156,255,.28) 0%, rgba(10,132,255,.14) 55%, rgba(10,132,255,.20) 100%); }
+  .lens.rest { background: rgba(255,255,255,.02); }
   .lens::after { display: none; }
 
   /* ---------- tooltip + toast ---------- */
