@@ -1,9 +1,14 @@
 # Stand Support Tools
 
+> UI-redesigned fork of [Lenalein2001/Stand-Support-tools](https://github.com/Lenalein2001/Stand-Support-tools).
+> Same tools underneath, rebuilt around one shared glass UI: burger menu, glass
+> frost setting (shared across pages), offline single-file HTML, no CSS/JS CDNs.
+
 Small, zero‑install tools to help support staff gather and read diagnostics.
 
 ## What’s inside
 
+- StandFocusLinks — single-file glass UI for browsing Stand focus links (open directly in a browser)
 - DiagnosticsViewer — static HTML + JS viewer for diagnostics JSON files (open directly in a browser)
 - AV Searcher — Windows PowerShell GUI that shows ACTIVE vs PASSIVE antivirus
 
@@ -81,7 +86,9 @@ Behind the scenes (brief): Defender is marked PASSIVE only when Windows reports 
 
 ## Folder structure
 
+- `StandFocusLinks/Stand Focus Links.html` — focus links browser (single file, open directly)
 - `DiagnosticsViewer/` — open `index.html` directly
+- `docs/` — GitHub Pages copy (`index.html` focus links, `diagnostics/` viewer)
 - `AVSearcher/AVSearcher.ps1` — main GUI script
 - `AVSearcher/Start-AVSearcher.vbs` — recommended one‑click launcher (hidden console)
 - `AVSearcher/Start-AVSearcher.bat` — fallback launcher (may briefly show a console)

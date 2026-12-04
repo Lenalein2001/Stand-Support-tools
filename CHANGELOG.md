@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+- Shared glass UI across all four HTML pages: burger menu, frost setting carried
+  from page to page, hover glow, entrance animations, flat black background.
+- Burger menu Go tab linking the Focus Links and Diagnostics Viewer pages both ways.
+- Mobile behavior on Focus Links: full-height Copy button, no cursor-following
+  tip or glow on touch, scroll past touch slop dismisses the dock and highlight
+  until the next tap, collapsing a category never pops the dock.
+- Focus-link paths stay valid for names containing `>` (parent path + toast fallback).
+
 ## [0.2.2] - 2025-11-02
 
 ### Added
