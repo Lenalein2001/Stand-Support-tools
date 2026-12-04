@@ -98,7 +98,7 @@
   .tabs.drag .tthumb { scale: 1.07; }
   .tabs { touch-action: none; user-select: none; -webkit-user-select: none; }
   .tthumb {
-    position: absolute; z-index: 1; top: 3px; bottom: 3px; left: 0; width: 50%; border-radius: 999px; pointer-events: none;
+    position: absolute; z-index: 1; top: 3px; bottom: 3px; left: 0; width: 33.3333%; border-radius: 999px; pointer-events: none;
     background: rgba(255,255,255,.17); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 10px rgba(0,0,0,.5);
     transition: transform .55s var(--spring), width .55s var(--spring), scale .4s var(--spring);
   }
@@ -110,6 +110,8 @@
   }
   .mbtn:hover { background: rgba(255,255,255,.15); transform: scale(1.025); }
   .mbtn:active { transform: scale(.96); }
+  a.mbtn { text-decoration: none; display: flex; align-items: center; }
+  a.mbtn[aria-current="page"] { opacity: .55; pointer-events: none; }
   .setrow { display: flex; justify-content: space-between; align-items: baseline; padding: 0 6px; }
   .setrow label { font-weight: 600; font-size: 14.5px; }
   .setrow output { color: var(--text-3); font-variant-numeric: tabular-nums; font-size: 13px; }
@@ -260,6 +262,7 @@
   <div class="tabs" id="tabs">
     <span class="tthumb"></span>
     <button type="button" data-tab="actions" class="on">Tree</button>
+    <button type="button" data-tab="go">Go</button>
     <button type="button" data-tab="settings">Settings</button>
   </div>
   <div class="pane" id="paneActions">
@@ -267,6 +270,10 @@
     <button class="mbtn" id="collapseMainBtn" type="button">Close main categories</button>
     <button class="mbtn" id="expandAllBtn" type="button">Open everything</button>
     <button class="mbtn" id="collapseAllBtn" type="button">Close everything</button>
+  </div>
+  <div class="pane" id="paneGo" hidden>
+    <a class="mbtn" href="../DiagnosticsViewer/index.html">Open Diagnostics Viewer</a>
+    <a class="mbtn" href="./" aria-current="page">Focus Links (this page)</a>
   </div>
   <div class="pane" id="paneSettings" hidden>
     <div class="setrow"><label for="frost">Glass frost</label><output id="frostVal">50</output></div>
@@ -4977,7 +4984,7 @@ Stand — Command: t stand
   $('expandAllBtn').addEventListener('click', () => { setOpen('details.node', true); closeMenu(); });
   $('collapseAllBtn').addEventListener('click', () => { setOpen('details.node', false); closeMenu(); });
 
-  /* burger menu: Tree actions + Settings */
+  /* burger menu: Tree actions + Go + Settings */
   const menu = $('menu'), burger = $('burger'), tabs = $('tabs'), tthumb = tabs.querySelector('.tthumb');
   function placeThumb(btn, instant) {
     if (!btn) return;
@@ -5002,11 +5009,12 @@ Stand — Command: t stand
     const h0 = menu.offsetHeight;
     tabs.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
     $('paneActions').hidden = b.dataset.tab !== 'actions';
+    $('paneGo').hidden = b.dataset.tab !== 'go';
     $('paneSettings').hidden = b.dataset.tab !== 'settings';
     menu.style.height = 'auto';
     const h1 = menu.offsetHeight;
     if (Math.abs(h0 - h1) > 1) menu.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 600, easing: 'cubic-bezier(.3,1.25,.45,1)' });
-    const pane = b.dataset.tab === 'actions' ? $('paneActions') : $('paneSettings');
+    const pane = b.dataset.tab === 'actions' ? $('paneActions') : b.dataset.tab === 'go' ? $('paneGo') : $('paneSettings');
     pane.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 450, easing: 'cubic-bezier(.2,.9,.3,1)' });
   }
   const tabAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest('#tabs button[data-tab]') : null; };
