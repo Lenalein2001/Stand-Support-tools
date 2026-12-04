@@ -4919,8 +4919,15 @@ Stand — Command: t stand
   treeEl.addEventListener('click', (e) => {
     const row = e.target.closest('.row'); if (!row) return;
     e.stopPropagation();
-    setActive(row);
-    if (row.tagName === 'SUMMARY') { e.preventDefault(); toggleNode(row.parentElement); }
+    if (row.tagName === 'SUMMARY') {
+      e.preventDefault();
+      const collapsing = row.parentElement.open;
+      toggleNode(row.parentElement);
+      setActive(row);
+      if (collapsing) hideDock(); // dismissing a category never pops the info box
+    } else {
+      setActive(row);
+    }
   });
   treeEl.addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('leaf')) { e.preventDefault(); setActive(e.target); }
