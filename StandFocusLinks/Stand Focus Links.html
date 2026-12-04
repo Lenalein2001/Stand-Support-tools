@@ -241,6 +241,7 @@
     .dfoot { flex-direction: column; }
     .dfoot .gbtn { width: 100%; }
     .dfoot .cmdchip { flex: none; }
+    .dfoot .gbtn.tint:only-child { flex: none; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 </style>
@@ -4449,6 +4450,12 @@ Stand — Command: t stand
   let activeEl = null;      // selected row
   let hoverRow = null;      // row under the pointer
   let pressing = false;
+  // touch UI: fingers, not cursors. Rows highlight briefly on tap and never
+  // chase the finger; a scroll past touch slop (~12px) dismisses the detail
+  // affordances until the next tap (resistant to accidental 3px drifts).
+  const touchMode = matchMedia('(hover: none)').matches || 'ontouchstart' in window;
+  let touchStartY = null;    // window scrollY when the current touch began
+  let touchDismissed = false; // dock + lens hidden by scroll, reshown on next select
 
 		function getTitleAndExtra(line) {
 			const match = line.match(/^(.*?)\s+(?:\u2014|â€"|Ã¢â‚¬â€|--)\s+(.+)$/);
@@ -4639,8 +4646,9 @@ Stand — Command: t stand
     });
   }
 
-  // pointer-following specular glow
+  // pointer-following specular glow (cursors only, never fingers)
   document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
     const g = e.target.closest && e.target.closest('.glass.lit');
     if (!g) return;
     const r = g.getBoundingClientRect();
@@ -4715,7 +4723,7 @@ Stand — Command: t stand
   function setActive(row) {
     if (activeEl) activeEl.classList.remove('sel');
     activeEl = row;
-    if (row) row.classList.add('sel');
+    if (row) { row.classList.add('sel'); touchDismissed = false; }
     if (row && (row.classList.contains('leaf') || row.dataset.extra)) showDock(row); else hideDock();
     kick();
   }
@@ -4840,7 +4848,7 @@ Stand — Command: t stand
   function tick(now) {
     const lens = $('lens'); if (!lens) { running = false; return; }
     const dt = Math.min((now - lastT) / 1000, 0.032); lastT = now;
-    const tg = rowGeom(hoverRow || activeEl);
+    const tg = touchDismissed ? null : rowGeom(hoverRow || activeEl);
     const ts = pressing ? 1.04 : 1;
     if (!tg) { lens.classList.remove('on'); L.shown = false; }
     else {
@@ -4881,7 +4889,7 @@ Stand — Command: t stand
   treeEl.addEventListener('pointerover', (e) => {
     const row = e.target.closest('.row');
     if (!row || row === hoverRow) return;
-    hoverRow = row; kick(); showTip(row);
+    hoverRow = row; kick(); if (e.pointerType !== 'touch') showTip(row);
   });
   treeEl.addEventListener('pointerleave', () => { hoverRow = null; hideTip(); kick(); });
   treeEl.addEventListener('pointerdown', (e) => { if (e.target.closest('.row')) { pressing = true; hideTip(); kick(); } });
@@ -4889,9 +4897,16 @@ Stand — Command: t stand
   addEventListener('pointercancel', () => { pressing = false; kick(); });
 
   let lastPt = null;
-  document.addEventListener('pointermove', (e) => { lastPt = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  document.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; lastPt = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  document.addEventListener('touchstart', () => { touchStartY = scrollY; }, { passive: true });
   addEventListener('scroll', () => {
     hideTip();
+    if (touchMode) {
+      if (!touchDismissed && touchStartY !== null && Math.abs(scrollY - touchStartY) > 12) {
+        touchDismissed = true; hoverRow = null; hideDock(); kick(300);
+      }
+      return;
+    }
     if (lastPt) {
       const el = document.elementFromPoint(lastPt.x, lastPt.y);
       const row = el && treeEl.contains(el) ? el.closest('.row') : null;
