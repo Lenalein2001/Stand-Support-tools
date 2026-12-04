@@ -13,6 +13,7 @@
       --blue: #0a84ff;
       --red: #ff6b6b;
       --spring: cubic-bezier(.34, 1.45, .5, 1);
+      --soft: cubic-bezier(.2, .9, .3, 1);
       --gutter: clamp(12px, 3vw, 56px);
       --wide: min(1240px, calc(100% - 2 * var(--gutter)));
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
@@ -50,16 +51,26 @@
     .glass.lit:hover::after { opacity: 1; }
     .glass > * { position: relative; z-index: 1; }
 
+  .topbar > * { animation: dropin .9s var(--spring) backwards; }
+  .topbar > .burger { animation-delay: .07s; }
+  @keyframes dropin { from { transform: translateY(-36px) scale(.96); opacity: 0; } }
+  @keyframes risein { from { transform: translateY(50px) scale(.97); opacity: 0; } }
+  .layout > * { animation: risein .85s var(--soft) backwards; }
+  .layout > .sidebar { animation-delay: .08s; }
+  .layout > .content { animation-delay: .14s; }
+  .collapsible-section { animation: risein .45s var(--soft) backwards; }
+  .error-banner { animation: risein .45s var(--soft) backwards; }
+
     .topbar {
       position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 0; right: 0; margin: 0 auto;
-      width: var(--wide); display: flex; align-items: center; gap: 12px; z-index: 30;
+      width: var(--wide); display: flex; align-items: center; gap: 10px; z-index: 30;
     }
-    .brand { display: flex; align-items: center; gap: 11px; padding: 0 18px 0 12px; height: 50px; border-radius: 999px; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 18px 0 12px; height: 46px; border-radius: 999px; }
     .brand img { width: 32px; height: 32px; object-fit: contain; }
     .brand span { font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
     .topbar .spacer { flex: 1; }
     .navbtn {
-      height: 50px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer; color: var(--text);
+      height: 46px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer; color: var(--text);
       font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center;
       transition: transform .5s var(--spring), background .2s;
     }
@@ -96,6 +107,57 @@
     .mb-3 { margin-bottom: 1rem; }
     .text-danger { color: var(--red) !important; }
     .text-info { color: #7cc0ff !important; }
+
+  .burger { flex: none; width: 46px; height: 46px; border-radius: 999px; border: 0; padding: 0; cursor: pointer; color: var(--text); transition: transform .5s var(--spring); }
+  .burger:hover { transform: scale(1.08); }
+  .burger:active { transform: scale(.9); }
+  .burger span { position: absolute; left: 14px; right: 14px; top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: currentColor; transition: transform .6s var(--spring); }
+  .burger span:nth-child(1) { transform: translateY(-4px); }
+  .burger span:nth-child(2) { transform: translateY(4px); }
+  .burger.open span:nth-child(1) { transform: rotate(45deg); }
+  .burger.open span:nth-child(2) { transform: rotate(-45deg); }
+
+  .menu {
+    position: fixed; z-index: 35; top: calc(70px + env(safe-area-inset-top, 0px)); right: calc((100% - var(--wide)) / 2);
+    width: min(320px, calc(100% - 24px)); border-radius: 26px; overflow: hidden; --blur: 24px; padding: 8px;
+    opacity: 0; transform: scale(.7) translateY(-14px); transform-origin: top right; pointer-events: none;
+    transition: opacity .25s, transform .65s var(--spring);
+  }
+  .menu.open { opacity: 1; transform: none; pointer-events: auto; }
+  .tabs { position: relative; display: flex; height: 40px; padding: 3px; border-radius: 999px; background: rgba(0,0,0,.45); box-shadow: inset 0 1px 3px rgba(0,0,0,.7); }
+  .tabs button { position: relative; z-index: 2; flex: 1; border: 0; background: none; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--text-3); cursor: pointer; transition: color .25s; }
+  .tabs button:hover { color: #fff; }
+  .tabs button.on { color: #409cff; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .tabs.drag .tthumb { scale: 1.07; }
+  .tabs { touch-action: none; user-select: none; -webkit-user-select: none; }
+  .tthumb {
+    position: absolute; z-index: 1; top: 3px; bottom: 3px; left: 0; width: 50%; border-radius: 999px; pointer-events: none;
+    background: rgba(255,255,255,.17); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 10px rgba(0,0,0,.5);
+    transition: transform .55s var(--spring), width .55s var(--spring), scale .4s var(--spring);
+  }
+  .pane { padding: 10px 4px 4px; display: flex; flex-direction: column; gap: 6px; }
+  .pane[hidden] { display: none; }
+  .mbtn {
+    height: 44px; padding: 0 16px; border: 0; border-radius: 16px; text-align: left; font-size: 14.5px; font-weight: 550; cursor: pointer;
+    color: var(--text); background: rgba(255,255,255,.07); transition: transform .5s var(--spring), background .2s;
+  }
+  .mbtn:hover { background: rgba(255,255,255,.15); transform: scale(1.025); }
+  .mbtn:active { transform: scale(.96); }
+  a.mbtn { text-decoration: none; display: flex; align-items: center; }
+  a.mbtn[aria-current="page"] { opacity: .55; pointer-events: none; }
+  .setrow { display: flex; justify-content: space-between; align-items: baseline; padding: 0 6px; }
+  .setrow label { font-weight: 600; font-size: 14.5px; }
+  .setrow output { color: var(--text-3); font-variant-numeric: tabular-nums; font-size: 13px; }
+  .ends { display: flex; justify-content: space-between; padding: 0 6px; font-size: 12px; color: var(--text-3); }
+  .note { padding: 6px; font-size: 12.5px; color: var(--text-3); line-height: 1.45; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; margin: 0; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.6) var(--p, 50%), rgba(255,255,255,.16) var(--p, 50%)); }
+  input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: rgba(255,255,255,.16); }
+  input[type=range]::-moz-range-progress { height: 6px; border-radius: 6px; background: rgba(255,255,255,.6); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 36px; height: 22px; margin-top: -8px; border-radius: 999px; border: 0; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.55), inset 0 -2px 3px rgba(0,0,0,.14); transition: width .35s var(--spring); }
+  input[type=range]::-moz-range-thumb { width: 36px; height: 22px; border-radius: 999px; border: 0; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.55); }
+  input[type=range]:active::-webkit-slider-thumb { width: 46px; }
+  input[type=range]:focus-visible { outline: 2px solid rgba(10,132,255,.8); outline-offset: 2px; border-radius: 8px; }
 
     .content { min-width: 0; }
     .content h1.title { margin: 6px 8px 20px; font-size: 34px; line-height: 1.05; letter-spacing: -.035em; }
@@ -136,19 +198,39 @@
     @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
+      .brand { width: 46px; padding: 0; justify-content: center; }
       .brand span { display: none; }
+      .brand img { width: 26px; height: 26px; }
       .content h1.title { font-size: 28px; }
     }
     @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
   <div class="topbar">
     <div class="brand glass lit"><img src="data:image/png;base64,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" alt=""><span>Diagnostics Viewer</span></div>
     <div class="spacer"></div>
     <a class="navbtn glass lit" href="../StandFocusLinks/Stand%20Focus%20Links.html">Open Focus Links</a>
+    <button class="burger glass lit" id="burger" type="button" aria-label="Menu" aria-expanded="false" data-bezel="16" data-disp="9" style="--blur:14px"><span></span><span></span></button>
   </div>
 
+  <div class="menu glass" id="menu" data-bezel="22" data-disp="12">
+    <div class="tabs" id="tabs">
+      <span class="tthumb"></span>
+      <button type="button" data-tab="actions" class="on">Go</button>
+      <button type="button" data-tab="settings">Settings</button>
+    </div>
+    <div class="pane" id="paneActions">
+      <a class="mbtn" href="../StandFocusLinks/Stand%20Focus%20Links.html">Open Focus Links</a>
+      <a class="mbtn" href="./" aria-current="page">Diagnostics Viewer (this page)</a>
+    </div>
+    <div class="pane" id="paneSettings" hidden>
+      <div class="setrow"><label for="frost">Glass frost</label><output id="frostVal">50</output></div>
+      <input type="range" id="frost" min="0" max="100" value="50" />
+      <div class="ends"><span>Clear</span><span>Frosted</span></div>
+    </div>
+  </div>
   <div class="layout">
     <aside class="sidebar glass lit">
       <h2>Load diagnostics</h2>
@@ -248,6 +330,166 @@
       </div>
     </main>
   </div>
+  <script>
+    const $ = (id) => document.getElementById(id);
+  /* =====================================================
+     Refraction: displacement map per glass element
+     (Chromium only, other browsers keep the blur fallback)
+     ===================================================== */
+  const REFRACT = /Chrome\//.test(navigator.userAgent) && !/Firefox\//.test(navigator.userAgent);
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  let glassId = 0;
+  const glassList = [];
+  let frost = 50;
+  try { const sv = localStorage.getItem('stand-frost'); if (sv !== null && !isNaN(+sv)) frost = Math.max(0, Math.min(100, +sv)); } catch {}
+
+  function buildMap(w, h, r, bezel) {
+    const s = 0.5, cw = Math.max(2, Math.round(w * s)), ch = Math.max(2, Math.round(h * s));
+    const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const ctx = cv.getContext('2d'); const img = ctx.createImageData(cw, ch); const d = img.data;
+    const hw = w / 2, hh = h / 2;
+    for (let py = 0; py < ch; py++) {
+      for (let px = 0; px < cw; px++) {
+        const x = (px + 0.5) / s - hw, y = (py + 0.5) / s - hh;
+        const qx = Math.abs(x) - (hw - r), qy = Math.abs(y) - (hh - r);
+        const ox = Math.max(qx, 0), oy = Math.max(qy, 0), len = Math.hypot(ox, oy);
+        const dist = -(len + Math.min(Math.max(qx, qy), 0) - r);   // distance inside the edge
+        let R = 128, G = 128;
+        if (dist >= 0 && dist < bezel) {
+          const u = 1 - dist / bezel;
+          const m = 1 - Math.sqrt(1 - u * u);                        // convex lens profile
+          let nx, ny;
+          if (qx > 0 && qy > 0 && len > 0) { nx = (ox / len) * Math.sign(x); ny = (oy / len) * Math.sign(y); }
+          else if (qx > qy) { nx = Math.sign(x); ny = 0; }
+          else { nx = 0; ny = Math.sign(y); }
+          R = 128 - 127 * m * nx; G = 128 - 127 * m * ny;            // pull content from the inside
+        }
+        const i = (py * cw + px) * 4; d[i] = R; d[i + 1] = G; d[i + 2] = 128; d[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return cv.toDataURL();
+  }
+
+  function setupGlass(el) {
+    if (!REFRACT) return;
+    const id = 'gf' + (glassId++);
+    const f = document.createElementNS(SVGNS, 'filter');
+    f.setAttribute('id', id); f.setAttribute('filterUnits', 'userSpaceOnUse');
+    f.setAttribute('color-interpolation-filters', 'sRGB'); f.setAttribute('x', 0); f.setAttribute('y', 0);
+    const fi = document.createElementNS(SVGNS, 'feImage');
+    fi.setAttribute('x', 0); fi.setAttribute('y', 0); fi.setAttribute('result', 'map'); fi.setAttribute('preserveAspectRatio', 'none');
+    const dm = document.createElementNS(SVGNS, 'feDisplacementMap');
+    dm.setAttribute('in', 'SourceGraphic'); dm.setAttribute('in2', 'map');
+    dm.setAttribute('xChannelSelector', 'R'); dm.setAttribute('yChannelSelector', 'G');
+    f.append(fi, dm); $('defs').appendChild(f);
+
+    const blur = parseFloat(getComputedStyle(el).getPropertyValue('--blur')) || 0;
+    glassList.push({ el, id, baseBlur: blur });
+
+    let queued = false;
+    const regen = () => {
+      queued = false;
+      const w = el.offsetWidth, h = el.offsetHeight; if (w < 4 || h < 4) return;
+      const r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 20, h / 2, w / 2);
+      const bezel = Math.min(parseFloat(el.dataset.bezel) || 14, h / 2, w / 2);
+      const disp = parseFloat(el.dataset.disp) || 10;
+      f.setAttribute('width', w); f.setAttribute('height', h);
+      fi.setAttribute('width', w); fi.setAttribute('height', h);
+      fi.setAttribute('href', buildMap(w, h, r, bezel));
+      dm.setAttribute('scale', disp * 2);
+    };
+    new ResizeObserver(() => { if (!queued) { queued = true; requestAnimationFrame(regen); } }).observe(el);
+    regen();
+  }
+
+  function applyFrost(v) {
+    const k = v / 50, kk = Math.min(k, 1.3);
+    const root = document.documentElement.style;
+    root.setProperty('--k', k.toFixed(3));
+    root.setProperty('--tint', (0.02 + 0.035 * k).toFixed(3));
+    glassList.forEach((g) => {
+      const b = g.baseBlur * k;
+      const bd = `${b > 0.3 ? `blur(${b.toFixed(1)}px) ` : ''}url(#${g.id}) saturate(${(1 + 0.7 * kk).toFixed(2)}) brightness(${(1 + 0.15 * kk).toFixed(3)})`;
+      g.el.style.backdropFilter = bd; g.el.style.webkitBackdropFilter = bd;
+    });
+  }
+
+  /* burger menu: Tree actions + Settings */
+  const menu = $('menu'), burger = $('burger'), tabs = $('tabs'), tthumb = tabs.querySelector('.tthumb');
+  function placeThumb(btn, instant) {
+    if (!btn) return;
+    if (instant) tthumb.style.transition = 'none';
+    tthumb.style.width = btn.offsetWidth + 'px';
+    tthumb.style.transform = `translateX(${btn.offsetLeft - 3}px)`;
+    if (instant) { void tthumb.offsetWidth; tthumb.style.transition = ''; }
+  }
+  function openMenu() {
+    menu.classList.add('open'); burger.classList.add('open'); burger.setAttribute('aria-expanded', 'true');
+    placeThumb(tabs.querySelector('.on'), true);
+  }
+  function closeMenu() {
+    menu.classList.remove('open'); burger.classList.remove('open'); burger.setAttribute('aria-expanded', 'false');
+  }
+  burger.addEventListener('click', () => (menu.classList.contains('open') ? closeMenu() : openMenu()));
+  document.addEventListener('pointerdown', (e) => {
+    if (menu.classList.contains('open') && !menu.contains(e.target) && !burger.contains(e.target)) closeMenu();
+  });
+  function selectTab(b) {
+    if (!b || b.classList.contains('on')) return;
+    const h0 = menu.offsetHeight;
+    tabs.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    $('paneActions').hidden = b.dataset.tab !== 'actions';
+    $('paneSettings').hidden = b.dataset.tab !== 'settings';
+    menu.style.height = 'auto';
+    const h1 = menu.offsetHeight;
+    if (Math.abs(h0 - h1) > 1) menu.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 600, easing: 'cubic-bezier(.3,1.25,.45,1)' });
+    const pane = b.dataset.tab === 'actions' ? $('paneActions') : $('paneSettings');
+    pane.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 450, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  }
+  const tabAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest('#tabs button[data-tab]') : null; };
+  const activeTab = () => tabs.querySelector('button.on');
+  let dragging = false;
+
+  // the selector follows your pointer across the tabs, and snaps back to the selected one
+  tabs.addEventListener('pointermove', (e) => { const b = tabAt(e.clientX, e.clientY); if (b) placeThumb(b); });
+  tabs.addEventListener('pointerleave', () => { if (!dragging) placeThumb(activeTab()); });
+  tabs.addEventListener('pointerdown', (e) => {
+    if (!tabAt(e.clientX, e.clientY)) return;
+    dragging = true; tabs.classList.add('drag');
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const r = tabs.getBoundingClientRect();
+    const x = Math.max(r.left + 4, Math.min(r.right - 4, e.clientX));
+    const b = tabAt(x, r.top + r.height / 2); if (b) placeThumb(b);
+  });
+  document.addEventListener('pointerup', (e) => {
+    if (!dragging) return;
+    dragging = false; tabs.classList.remove('drag');
+    const r = tabs.getBoundingClientRect();
+    const x = Math.max(r.left + 4, Math.min(r.right - 4, e.clientX));
+    const b = tabAt(x, r.top + r.height / 2) || activeTab();
+    selectTab(b); placeThumb(activeTab());
+  });
+  tabs.addEventListener('click', (e) => {            // keyboard activation
+    if (e.detail !== 0) return;
+    const b = e.target.closest('button[data-tab]'); if (b) { selectTab(b); placeThumb(b); }
+  });
+
+  const frostEl = $('frost'), frostVal = $('frostVal');
+  function syncFrostUI() {
+    frostEl.value = frost; frostVal.textContent = frost === 0 ? 'Clear' : frost === 100 ? 'Max' : frost;
+    frostEl.style.setProperty('--p', frost + '%');
+  }
+  syncFrostUI();
+  frostEl.addEventListener('input', () => {
+    frost = +frostEl.value; syncFrostUI(); applyFrost(frost);
+    try { localStorage.setItem('stand-frost', String(frost)); } catch {}
+  });
+    document.querySelectorAll('.glass').forEach(setupGlass);
+    applyFrost(frost);
+  </script>
   <script>
     document.addEventListener('pointermove', (e) => {
       const g = e.target.closest && e.target.closest('.glass.lit');
